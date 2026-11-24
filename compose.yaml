@@ -19,7 +19,7 @@ name: craftsuite-webapp
 
 services:
   gate:
-    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.5-alpine
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6-alpine
     container_name: craft-gate
     restart: unless-stopped
     user: "65534:65534"
@@ -64,7 +64,7 @@ services:
         max-file: "3"
 
   web:
-    image: nginxinc/nginx-unprivileged:1.30-alpine-slim
+    image: nginx/nginx-unprivileged:1.30-alpine-slim
     container_name: craft-web
     restart: unless-stopped
     dns_opt:

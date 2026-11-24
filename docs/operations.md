@@ -326,6 +326,18 @@ docker compose up -d
 When you change the updater's `dockerfile_inline`, also raise its image tag
 (`craftsuite-webapp-update:2`, …); otherwise Docker keeps the old image.
 
+A pull follows a tag only under its image name. When an image moves to another name, its old tag
+stops at the last release there, and pulling keeps bringing that one: nginx-unprivileged moved
+from `nginxinc/` to `nginx/` with NGINX 1.30.6, and before 0.5.1 every pull stayed on 1.30.6. So
+after a pull, compare the version in the container with the project's releases now and then:
+
+```sh
+docker exec craft-web nginx -v
+docker exec craft-gate oauth2-proxy --version
+```
+
+nginx publishes its stable releases in [CHANGES-1.30](https://nginx.org/en/CHANGES-1.30).
+
 ## Backups and rebuilding
 
 Nothing here holds user data. Keep `.env` (it has the two secrets) and know which release of this

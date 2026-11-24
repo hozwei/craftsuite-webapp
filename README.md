@@ -128,9 +128,11 @@ Then, if you use Nextcloud: turn on the integration as described in
 
 ## Versions
 
-This release pins oauth2-proxy v7.15.5, nginx 1.30 (`nginxinc/nginx-unprivileged:1.30-alpine-slim`)
-and Alpine 3.24 for the updater, as 0.2.0 did; only the updater changed since 0.3.0. Before the
-release, the updater from the generated `compose.yaml` ran in a local setup, with GitHub's answers
+This release pins oauth2-proxy v7.15.6, nginx 1.30 (`nginx/nginx-unprivileged:1.30-alpine-slim`)
+and Alpine 3.24 for the updater. The unprivileged nginx image moved from `nginxinc/` to `nginx/`
+with NGINX 1.30.6 (stable) and 1.31.7 (mainline), and the old name stays at 1.30.6; 0.5.1 changes
+only the two image names (nginx under its new name, oauth2-proxy v7.15.6). Between 0.3.0 and 0.5.0
+only the updater changed. Before the release of 0.4.0, the updater from the generated `compose.yaml` ran in a local setup, with GitHub's answers
 of 2026-10-17 (releases, the layer's canary runs, issues and comments) saved or made up for each
 case, against the web builds of PdfCraft 0.8.0, PhotoCraft 0.9.0, VectorCraft 0.11.0 and 0.12.0,
 DesignCraft 0.8.0, WordCraft, GridCraft, DeckCraft and CADCraft 0.7.0, LightCraft 0.8.0, FilmCraft
@@ -144,8 +146,12 @@ GridCraft and CADCraft 0.8.0, LightCraft 0.9.1, FilmCraft 0.9.0, EffectCraft 0.1
 the same setup ran with made-up layer releases (newer, lower, drafts, without GitHub's checksum,
 with a wrong one, with another protocol version, waiting for or failing its canary run, on a
 first installation) and with GitHub's answers of 2026-10-18, where `auto` moved a copy from
-layer 0.5.1 to 0.5.2. nginx, oauth2-proxy and their configuration are unchanged from 0.2.0, where
-their headers were checked. Opening and saving from Nextcloud is tested by the layer itself, for
+layer 0.5.1 to 0.5.2. The configuration of nginx and oauth2-proxy is unchanged from 0.2.0, where
+their headers were checked. For 0.5.1, the new nginx image (1.30.8) was compared with the old one
+(the same packages apart from their versions, the same configure arguments, user, entrypoint and
+port), the nginx configuration from the generated `compose.yaml` passed `nginx -t` with it, and a
+running installation answered as before after the switch (sign-in redirect, headers, health
+check). Opening and saving from Nextcloud is tested by the layer itself, for
 the Craft versions its release lists. The Craft apps are not pinned here: the updater follows
 their releases, and with `auto` the layer's too.
 

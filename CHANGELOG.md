@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-24
+
+- **nginx from `nginx/nginx-unprivileged`**: the image moved there from
+  `nginxinc/nginx-unprivileged` with NGINX 1.30.6 (stable) and 1.31.7 (mainline). The old tag
+  `1.30-alpine-slim` stays at 1.30.6 of 2026-10-19 and gets no more fixes, so pulling kept
+  `craft-web` on 1.30.6. NGINX 1.30.7 (2026-11-18) fixes nine vulnerabilities, among them
+  CVE-2026-123634, a use-after-free when `resolver` is set and the same name is resolved in
+  subrequests at the same time, which is what `craft-web` does for every request (`auth_request`
+  to the gate through `resolver`); 1.30.8 (2026-11-23) fixes one more
+  ([CHANGES-1.30](https://nginx.org/en/CHANGES-1.30)). The new image is built the same way: the
+  same packages apart from their versions, the same configure arguments, user 101, entrypoint and
+  port 8080.
+- **oauth2-proxy v7.15.6** instead of v7.15.5.
+- Upgrading: nothing to change in `.env`. Check out the tag and run `docker compose up -d`, or on
+  TrueNAS render and paste the new `compose.yaml`; then `docker exec craft-web nginx -v` shows
+  1.30.8 or later. An installation that stays on 0.5.0 or older can change the `image` of `web`
+  alone.
+- The docs say how to notice such a move: a pull follows a tag only under its image name
+  ([operations.md](docs/operations.md#updating-the-containers)).
+
 ## [0.5.0] - 2026-10-18
 
 - **`CRAFTSUITE_LAYER_VERSION=auto`** follows the releases of nextcloud-craftsuite-layer, so that a
