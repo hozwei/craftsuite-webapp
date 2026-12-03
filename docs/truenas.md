@@ -90,6 +90,8 @@ once. The first run downloads the apps again.
 ## Notes
 
 - **"Deploying" in the Apps list** although the apps work: `craft-update` is unhealthy, its last
-  run had an error. See its log (`docker logs --tail 50 craft-update`).
+  run had an error. See its log (`docker logs --tail 50 craft-update`). A canary hold for some apps
+  is not an error and leaves the app *Running* (up to craftsuite-webapp 0.5.1 it showed *Deploying*
+  until the hold ended).
 - The dataset is covered by your periodic snapshots and replication like any other; it holds no
   user data and can be rebuilt.

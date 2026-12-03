@@ -144,7 +144,8 @@ translator of one that the layer's app list no longer has is removed
 Afterwards the run writes `state/status` and the start page. Any error makes the status
 `ERROR <count>`: the start page shows a red notice, `craft-update` turns unhealthy, the apps keep
 running in their previous version, and the updater tries again an hour later (up to three times,
-then at the next daily time).
+then at the next daily time). Waiting is not an error: releases that are too young or not tested
+yet, and canary holds for some apps (rules 1 and 3 below), leave the status at `OK`.
 
 A run takes one API request per app and, with the Nextcloud integration and the canary check on,
 up to three for the canary: its runs, its issues and, while one of the listed runs failed or is a
@@ -282,10 +283,14 @@ The updater follows three rules:
    kept in `state/canary-failed` (the issue or run, the layer version and time it belongs to, the
    apps), and it keeps holding when its run is re-run or drops out of the last 100 runs. A
    `state/canary-failed` left by craftsuite-webapp 0.3.0, without the line of apps, holds every
-   app while its layer version and time are the ones in use. The hold counts as an error, so the
-   status, the health check and the start page show it; the start page and `--status` name the
-   apps. A failure only of apps that are not served here holds nothing and is a log line, not an
-   error. It ends when another layer version is in use (a bundle that fails its checks does not
+   app while its layer version and time are the ones in use. A hold for some apps is a wait, not
+   an error, as with an open issue: the run logs
+   `layer: the canary failed for <apps> (<link>) since layer <version> came into use: their new releases wait …`,
+   the status stays `OK` (so `craft-update` stays healthy), the start page names the apps in an
+   orange notice and `--status` in its `canary hold:` line. Up to craftsuite-webapp 0.5.1 it was an
+   error, and TrueNAS showed the app as *Deploying* until the hold ended. A hold for every app is an
+   error (`layer: ERROR - the canary failed for every app …`), with a red notice. A failure only of
+   apps that are not served here holds nothing and is a log line, not an error. A hold ends when another layer version is in use (a bundle that fails its checks does not
    count; going back to a version keeps the time it first came into use, and so the failures of
    its runs since then that are still listed), or when you confirm that the failure does not
    concern your layer version by removing `state/canary-since`

@@ -112,7 +112,8 @@ The start page lists each app with its icon, name, short text and version, in th
 `CRAFT_APPS` (for `auto`, that of the app list), a short help on saving, and the time of the last
 update check. Names, texts and colours come from the layer's app list. After a failed check it
 shows a notice; while no app is installed, it says so instead, also after a check without errors.
-While a canary failure holds back new releases, a notice names the apps and links the issue. With
+While a canary failure holds back new releases, a notice names the apps and links the issue:
+orange while it holds some apps, red when it holds every app (an error). With
 the Nextcloud integration on it also tells people how to open files from Nextcloud.
 
 ## Nextcloud integration

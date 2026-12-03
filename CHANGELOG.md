@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-03
+
+- **A canary hold for some apps is a wait, not an error.** While a canary failure holds back the
+  new releases of some apps (rule 3), the run logs
+  `layer: the canary failed for <apps> (<link>) since layer <version> came into use: …` without
+  `ERROR`, `state/status` stays `OK`, `craft-update` stays healthy, and the start page shows the
+  notice in orange. Up to 0.5.1 the hold counted as an error: `craft-update` turned unhealthy, so
+  TrueNAS showed the app as *Deploying* until the next layer release ended the hold, and the
+  updater tried again three times an hour later, each time with all its GitHub API requests. The
+  hold itself is unchanged: the same releases wait, `--status` names the apps, and it ends the same
+  way ([how-it-works.md](docs/how-it-works.md#the-canary), rule 3). A hold for every app stays an
+  error, now with a red notice of its own; a stale or unreadable canary and every other error count
+  as before.
+- Upgrading: nothing to change in `.env`. Check out the tag and run `docker compose up -d`, or on
+  TrueNAS render and paste the new `compose.yaml`. As at every start, the updater runs once right
+  away.
+
 ## [0.5.1] - 2026-11-24
 
 - **nginx from `nginx/nginx-unprivileged`**: the image moved there from

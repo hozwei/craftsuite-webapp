@@ -44,6 +44,7 @@ docker logs --tail 50 craft-web
 ```
 
 `craft-update` turns *unhealthy* when its last run had an error or is older than 26 hours.
+Releases that wait, also those a canary hold for some apps keeps back, are not errors.
 `craft-gate` logs in UTC (its image has no time zone data); `craft-update` in `TZ`.
 
 ## Update now
@@ -139,10 +140,12 @@ with a Nextcloud app before 0.5.0, delete its address instead
 When a canary run of your layer version has failed for some apps since that version came into
 use, `--status` shows
 `canary hold: the canary failed for <apps> (<link>) since layer <version> came into use; their new releases wait`
-(or `canary hold: the canary failed (<link>) …` when it failed for every app), every run logs an
-error, the start page shows a notice naming the apps, and no new release of those apps is taken;
-the other apps are updated as usual ([how-it-works.md](how-it-works.md#the-canary), rule 3). Read
-the issue (or the run, when it opened none):
+(or `canary hold: the canary failed (<link>) …` when it failed for every app), every run logs it,
+the start page shows a notice naming the apps, and no new release of those apps is taken; the
+other apps are updated as usual ([how-it-works.md](how-it-works.md#the-canary), rule 3). A hold
+for some apps is not an error: the status stays `OK`, `craft-update` stays healthy, and the notice
+is orange. A hold for every app is an error, with a red notice. Read the issue (or the run, when
+it opened none):
 
 - **It concerns the apps** (a new app release breaks the translator): wait for a layer release with
   the fix, then [upgrade the layer](#upgrading-nextcloud-craftsuite-layer). That ends the hold.

@@ -151,7 +151,10 @@ their headers were checked. For 0.5.1, the new nginx image (1.30.8) was compared
 (the same packages apart from their versions, the same configure arguments, user, entrypoint and
 port), the nginx configuration from the generated `compose.yaml` passed `nginx -t` with it, and a
 running installation answered as before after the switch (sign-in redirect, headers, health
-check). Opening and saving from Nextcloud is tested by the layer itself, for
+check). For 0.6.0, which changes only whether a canary hold for some apps counts as an error, the
+setup of 0.4.2 and 0.5.0 ran again with the updater's clock set back to the time of those answers,
+and new cases with current times covered the hold for some apps, for every app, next to another
+error and with a stale or unreadable canary. Opening and saving from Nextcloud is tested by the layer itself, for
 the Craft versions its release lists. The Craft apps are not pinned here: the updater follows
 their releases, and with `auto` the layer's too.
 

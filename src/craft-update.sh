@@ -908,7 +908,8 @@ HTML
 .tb dd{margin:0 0 10px}
 @media (min-width:720px){.tb dl{grid-template-columns:max-content 1fr;row-gap:10px}.tb dd{margin:0}}
 .warn{margin:16px 0 0;padding:10px 14px;border-left:3px solid #f0a020;border-radius:10px;background:rgb(240 160 32/.13);color:var(--fg)}
-.err{margin:0 0 18px;padding:12px 16px;border-left:3px solid #e8573f;border-radius:12px;background:rgb(232 87 63/.12)}
+.err,.held{margin:0 0 18px;padding:12px 16px;border-left:3px solid #e8573f;border-radius:12px;background:rgb(232 87 63/.12)}
+.held{border-color:#f0a020;background:rgb(240 160 32/.13)}
 footer{margin-top:30px;color:var(--mut);font-size:.8125rem;text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.app:hover,.app:active{transform:none}}
 </style>
@@ -926,15 +927,16 @@ HTML
     elif grep -q '^ERROR' "$STATE/status" 2>/dev/null; then
       printf '<p class="err">%s</p>\n' "$err"
     fi
+    # A hold for every app is an error (red), one for some apps a wait (orange).
     if [ -n "$INJ" ] && hold_info; then
       case $HAPPS in
-        '*') htext=$held ;;
-        *) htext="${held_some%%@*}$(esc "$(names_of "$HAPPS" "$and")")${held_some#*@}" ;;
+        '*') htext=$held hclass=err ;;
+        *) htext="${held_some%%@*}$(esc "$(names_of "$HAPPS" "$and")")${held_some#*@}" hclass=held ;;
       esac
       if [ -n "$HURL" ]; then
-        printf '<p class="err">%s <a href="%s">%s</a></p>\n' "$htext" "$(esc "$HURL")" "$(esc "$HURL")"
+        printf '<p class="%s">%s <a href="%s">%s</a></p>\n' "$hclass" "$htext" "$(esc "$HURL")" "$(esc "$HURL")"
       else
-        printf '<p class="err">%s</p>\n' "${htext%:}."
+        printf '<p class="%s">%s</p>\n' "$hclass" "${htext%:}."
       fi
     fi
     echo '<ul class="apps">'
@@ -1352,14 +1354,15 @@ if [ -n "$INJ" ] && [ "$CANARY" != off ]; then
         fi
         ;;
     esac
-    # A hold for apps that are not served here holds nothing: a log line, no error.
+    # A hold for every app is an error. A hold for some apps is a wait, like an open issue: a log
+    # line, no error, so that the status stays OK while the other apps are updated. A hold for apps
+    # that are not served here holds nothing.
     held=$(served_of "$FAILED_APPS")
     if [ "$held" = '*' ]; then
       errors=$((errors + 1))
       log "layer: ERROR - the canary failed for every app ($FAILED_URL) since layer $LAYER_VERSION came into use: new releases wait until another layer version is in use, or you confirm that the failure does not concern it (operations.md, The canary hold)"
     elif [ -n "$held" ]; then
-      errors=$((errors + 1))
-      log "layer: ERROR - the canary failed for $held ($FAILED_URL) since layer $LAYER_VERSION came into use: their new releases wait until another layer version is in use, or you confirm that the failure does not concern it (operations.md, The canary hold)"
+      log "layer: the canary failed for $held ($FAILED_URL) since layer $LAYER_VERSION came into use: their new releases wait until another layer version is in use, or you confirm that the failure does not concern it (operations.md, The canary hold)"
     elif [ -n "$FAILED_APPS" ]; then
       log "layer: the canary failed for $FAILED_APPS ($FAILED_URL) since layer $LAYER_VERSION came into use; none of them is served here"
     fi
