@@ -129,7 +129,8 @@ Then, if you use Nextcloud: turn on the integration as described in
 ## Versions
 
 This release pins oauth2-proxy v7.15.6, nginx 1.30 (`nginx/nginx-unprivileged:1.30-alpine-slim`)
-and Alpine 3.24 for the updater. The unprivileged nginx image moved from `nginxinc/` to `nginx/`
+and Alpine 3.25 for the updater (0.6.1 moves it from 3.24 and changes nothing else). The
+unprivileged nginx image moved from `nginxinc/` to `nginx/`
 with NGINX 1.30.6 (stable) and 1.31.7 (mainline), and the old name stays at 1.30.6; 0.5.1 changes
 only the two image names (nginx under its new name, oauth2-proxy v7.15.6). Between 0.3.0 and 0.5.0
 only the updater changed. Before the release of 0.4.0, the updater from the generated `compose.yaml` ran in a local setup, with GitHub's answers

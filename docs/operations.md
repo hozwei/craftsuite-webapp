@@ -327,7 +327,7 @@ docker compose up -d
 ```
 
 When you change the updater's `dockerfile_inline`, also raise its image tag
-(`craftsuite-webapp-update:2`, …); otherwise Docker keeps the old image.
+(`craftsuite-webapp-update:3`, …); otherwise Docker keeps the old image.
 
 A pull follows a tag only under its image name. When an image moves to another name, its old tag
 stops at the last release there, and pulling keeps bringing that one: nginx-unprivileged moved

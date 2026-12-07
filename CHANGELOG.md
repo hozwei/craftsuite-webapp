@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-07
+
+- **The updater image moves to Alpine 3.25** (`FROM alpine:3.25`, 3.25.0 of 2026-12-03, supported
+  until 2028-11-01 according to alpinelinux.org/releases.json). Its image tag goes up to
+  `craftsuite-webapp-update:2`, so Docker builds the new image instead of keeping the old one.
+  The scripts, nginx and oauth2-proxy are unchanged.
+- Upgrading: nothing to change in `.env`. Check out the tag and run
+  `docker compose up -d --build`, or on TrueNAS render and paste the new `compose.yaml`. As at
+  every start, the updater runs once right away.
+
 ## [0.6.0] - 2026-12-03
 
 - **A canary hold for some apps is a wait, not an error.** While a canary failure holds back the

@@ -24,7 +24,7 @@ sh tools/build-compose.sh --check
 The build doubles every `$` (Compose's escaping) and indents the scripts into the YAML block;
 `--check` exits with 1 when `compose.yaml` does not match `src/`. Commit both.
 
-The scripts are POSIX `sh` and run under BusyBox `ash` (Alpine 3.24) with GNU coreutils, `curl`,
+The scripts are POSIX `sh` and run under BusyBox `ash` (Alpine 3.25) with GNU coreutils, `curl`,
 `jq`, `unzip` and `gzip`; `craft-web` uses the BusyBox of the nginx image. Avoid bashisms.
 When `dockerfile_inline` of the updater changes, raise its image tag.
 

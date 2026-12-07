@@ -102,10 +102,10 @@ services:
         max-file: "3"
 
   update:
-    image: craftsuite-webapp-update:1
+    image: craftsuite-webapp-update:2
     build:
       dockerfile_inline: |
-        FROM alpine:3.24
+        FROM alpine:3.25
         RUN apk add --no-cache coreutils curl gzip jq tzdata unzip
     container_name: craft-update
     restart: unless-stopped
