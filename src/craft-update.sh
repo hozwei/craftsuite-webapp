@@ -1136,7 +1136,7 @@ EOF
   if [ -n "$(find "$tmp/x" ! -type f ! -type d | head -n 1)" ] ||
      [ "$(ls -A "$tmp/x")" != "$app-web-$ver" ] ||
      [ ! -f "$src/index.html" ] ||
-     [ -z "$(find "$src" -maxdepth 1 -type f -name '*.wasm' | head -n 1)" ]; then
+     [ -z "$(find "$src" -maxdepth 1 -type f \( -name '*.wasm' -o -name '*.wasm.bin' \) | head -n 1)" ]; then
     drop "$tmp"
     log "$app: ERROR - unexpected content in $name, nothing changed"
     return 1

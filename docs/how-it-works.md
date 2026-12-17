@@ -97,7 +97,10 @@ For each app in the list that `CRAFT_APPS` stands for
    `https://github.com/<repo>/releases/download/v<version>/`. The zip's SHA-256 must
    match its line in `SHA256SUMS.txt` **and** the digest GitHub reports for the asset. Every entry
    must lie inside `<app>-web-<version>/`, without links and without `..`; after unpacking there
-   must be nothing but files and folders, an `index.html` and at least one `.wasm`.
+   must be nothing but files and folders, an `index.html` and at least one `.wasm` or `.wasm.bin`
+   next to it. FigCraft 0.21.0 and later ship their WebAssembly gzip-compressed as
+   `figcraft-web-<hash>_bg.wasm.bin`, to stay under the 25 MiB per file of some static hosts; the
+   page checks its integrity on the compressed bytes and decompresses it itself.
 5. **Prepare.** The upstream hosting notes (`README.md`, `HOSTING.md`, `_headers`, `.htaccess`)
    are removed (`craft-web` sets its own headers). If the release has the leftovers of a Cargo
    build at its root (`.fingerprint/` or `.cargo-lock`; earlier LightCraft releases had `build/`,
@@ -126,7 +129,7 @@ For each app in the list that `CRAFT_APPS` stands for
 7. **Compress** `.html`, `.js`, `.mjs`, `.wasm` and `.otf` with `gzip -9` into `.gz` copies,
    which nginx serves directly (`gzip_static`). This comes after the translator, so the copies of
    `index.html` and of EffectCraft's `sw.js` hold the changed files; copies a release ships itself
-   (LightCraft's) are overwritten.
+   (LightCraft's) are overwritten. A `.wasm.bin` is gzip data already and stays as it is.
 8. **Switch** by replacing the symbolic link `www/<app>` in one atomic rename. Browsers get the new
    version on their next page load. The previous version is kept; older ones are deleted.
 9. **Keep the served version current.** After that, the translator of the version being served is
@@ -361,11 +364,13 @@ nginx's own error pages:
 |---|---|---|
 | `Content-Security-Policy` | `frame-ancestors <CRAFTSUITE_ALLOWED_ORIGINS>`, or `frame-ancestors 'none'` when that is empty | Only your Nextcloud may frame the apps and the sign-in pages; no other site may (with an empty list: nobody). |
 | `X-Content-Type-Options` | `nosniff` | As the upstream builds ask for. |
-| `Cache-Control` | `private, max-age=31536000, immutable` for successful answers (200, 206, 304) for `.js`, `.mjs` and `.wasm` files whose names carry Trunk's content hash (a `-` and 8 to 16 hex digits, as in `wordcraft-web-d288edabbaf506a2.js` and `wordcraft-web-d288edabbaf506a2_bg.wasm`); `no-cache` for everything else, including error answers, `index.html`, the translator files in `craftsuite-layer/` and the files that keep their name from one release to the next (such as FilmCraft's, LightCraft's and EffectCraft's `.js` and `.wasm`, and EffectCraft's `sw.js`); oauth2-proxy's own value under `/oauth2/` | New releases and translator updates take effect on the next load; the address `/<app>/` stays the same across releases, so a file without a hash in its name is checked on every load instead of being kept for a year next to a new `index.html`; no shared cache keeps anything; an error is never cached. |
+| `Cache-Control` | `private, max-age=31536000, immutable` for successful answers (200, 206, 304) for `.js`, `.mjs`, `.wasm` and `.wasm.bin` files whose names carry Trunk's content hash (a `-` and 8 to 16 hex digits, as in `wordcraft-web-d288edabbaf506a2.js`, `wordcraft-web-d288edabbaf506a2_bg.wasm` and `figcraft-web-7c2672a1fabf0e32_bg.wasm.bin`); `no-cache` for everything else, including error answers, `index.html`, the translator files in `craftsuite-layer/` and the files that keep their name from one release to the next (such as FilmCraft's, LightCraft's and EffectCraft's `.js` and `.wasm`, and EffectCraft's `sw.js`); oauth2-proxy's own value under `/oauth2/` | New releases and translator updates take effect on the next load; the address `/<app>/` stays the same across releases, so a file without a hash in its name is checked on every load instead of being kept for a year next to a new `index.html`; no shared cache keeps anything; an error is never cached. |
 
 `X-Frame-Options` is never sent: it cannot allow another origin and would block Nextcloud. No
 `Cross-Origin-Opener-Policy` or `-Embedder-Policy` either; the apps do not need them. `.wasm` is
-served as `application/wasm`, so browsers compile it while downloading. `.otf` is served as
+served as `application/wasm`, so browsers compile it while downloading. A `.wasm.bin` (FigCraft
+0.21.0 and later) is served unchanged as `application/octet-stream` and without
+`Content-Encoding`, as FigCraft's hosting notes ask: the page decompresses it itself. `.otf` is served as
 `font/otf` (LightCraft's font) and `.webmanifest` as `application/manifest+json` (EffectCraft's),
 both compressed; HTML, plain text and JavaScript are sent with `; charset=utf-8`.
 

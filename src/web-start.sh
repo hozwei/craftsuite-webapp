@@ -49,12 +49,14 @@ http {
   gzip_types text/css text/plain application/javascript application/json application/manifest+json application/wasm image/svg+xml font/ttf font/otf;
 
   # A year only for names with Trunk's content hash (app-web-9fbc20856b2df0f8_bg.wasm, up to 16
-  # hex digits); names that stay the same across releases (worker.js, sw.js, ...) revalidate.
+  # hex digits; FigCraft 0.21+ ships it gzip-compressed as _bg.wasm.bin, served as it is with
+  # application/octet-stream from mime.types); names that stay the same across releases
+  # (worker.js, sw.js, ...) revalidate.
   map "$status:$uri" $craft_cache_control {
     default "no-cache";
     ~^\d+:/oauth2/ "";
     ~^\d+:/[^/]+/craftsuite-layer/ "no-cache";
-    "~^(?:200|206|304):.*-[0-9a-f]{8,16}(?:_bg)?\.(?:js|mjs|wasm)$" "private, max-age=31536000, immutable";
+    "~^(?:200|206|304):.*-[0-9a-f]{8,16}(?:_bg)?\.(?:js|mjs|wasm|wasm\.bin)$" "private, max-age=31536000, immutable";
   }
 
   map $request_uri $craft_return_to {

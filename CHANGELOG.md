@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-17
+
+- **FigCraft 0.21.0 and later are taken.** Their web build ships the WebAssembly gzip-compressed as
+  `figcraft-web-<hash>_bg.wasm.bin` (to stay under the 25 MiB per file of some static hosts); the
+  page checks its integrity and decompresses it itself. Up to 0.6.1 the updater refused such a
+  release with `figcraft: ERROR - unexpected content in figcraft-web-0.21.0.zip, nothing changed`:
+  FigCraft stayed on its installed version, the status was `ERROR` and `craft-update` unhealthy
+  (on TrueNAS the app showed *Deploying*). The updater now accepts a `.wasm.bin` in place of a
+  `.wasm` next to `index.html`; an archive with neither is refused as before. The `.wasm.bin` is
+  served as it is: `application/octet-stream`, no `Content-Encoding`, no `.gz` copy, as FigCraft's
+  hosting notes ask.
+- `craft-web` gives a hashed `.wasm.bin` the same `Cache-Control` as a hashed `.wasm`
+  (`private, max-age=31536000, immutable`); up to 0.6.1 it got `no-cache`, which worked but asked
+  the server again on every load.
+- Upgrading: nothing to change in `.env`. Check out the tag and run `docker compose up -d`, or on
+  TrueNAS render and paste the new `compose.yaml`. As at every start, the updater runs once right
+  away and takes the FigCraft release that waits.
+
 ## [0.6.1] - 2026-12-07
 
 - **The updater image moves to Alpine 3.25** (`FROM alpine:3.25`, 3.25.0 of 2026-12-03, supported

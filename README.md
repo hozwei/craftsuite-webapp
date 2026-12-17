@@ -155,7 +155,12 @@ running installation answered as before after the switch (sign-in redirect, head
 check). For 0.6.0, which changes only whether a canary hold for some apps counts as an error, the
 setup of 0.4.2 and 0.5.0 ran again with the updater's clock set back to the time of those answers,
 and new cases with current times covered the hold for some apps, for every app, next to another
-error and with a stale or unreadable canary. Opening and saving from Nextcloud is tested by the layer itself, for
+error and with a stale or unreadable canary. For 0.6.2, which lets the updater take a `.wasm.bin`
+in place of a `.wasm`, the updater from the generated `compose.yaml` ran against the web builds of
+FigCraft 0.20.0 and 0.21.0 with nextcloud-craftsuite-layer 0.8.3 (0.6.1 refused 0.21.0 there as it
+did in production), and against changed copies of 0.21.0 without WebAssembly next to
+`index.html`, which it still refuses; FigCraft 0.21.0 then started in Chromium behind the nginx
+configuration from `compose.yaml`. Opening and saving from Nextcloud is tested by the layer itself, for
 the Craft versions its release lists. The Craft apps are not pinned here: the updater follows
 their releases, and with `auto` the layer's too.
 
